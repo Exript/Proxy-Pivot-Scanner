@@ -1,7 +1,6 @@
 # Proxy Pivot Scanner (`ppscan`)
 
-A fast and practical Python port scanner designed to perform port scanning through **HTTP, SOCKS4, and SOCKS5** proxies. It also supports parsing Nmap output files to automatically discover and scan proxies.
-
+A fast and practical Python port scanner designed to perform port scanning through **HTTP, SOCKS4, and SOCKS5** proxies. It also supports parsing Nmap output files to automatically discover and scan proxies, with adaptive throttling, retries, and an optional direct Nmap follow-up.
 ---
 
 ## 📦 Installation
@@ -34,7 +33,8 @@ ppscan -h
 
 
 ```text
-usage: ppscan [-h] [--nmap NMAP] [-p PROXY] [-t TARGET] [-r PORTS | -ra] [--proxy-type {http,socks4,socks5}] [--timeout TIMEOUT] [-w WORKERS] [-v]
+usage: ppscan [-h] [--nmap NMAP] [-p PROXY] [-t TARGET] [-r PORTS | -ra] [--proxy-type {http,socks4,socks5}] [--http-mode {auto,connect,get}] [--timeout TIMEOUT] [-w WORKERS]
+              [--delay DELAY] [--min-delay MIN_DELAY] [--max-delay MAX_DELAY] [--retries RETRIES] [--retry-delay RETRY_DELAY] [--show-denied] [--nmap-direct | --no-nmap-followup] [-v]
 
 Proxy Pivot Scanner - Port scanning through HTTP, SOCKS4 and SOCKS5 proxies.
 
@@ -47,9 +47,23 @@ options:
   -ra, --all-ports      Scan all 65535 ports (default: False)
   --proxy-type {http,socks4,socks5}
                         Proxy protocol (default: http)
+  --http-mode {auto,connect,get}
+                        HTTP proxy probe mode (auto: CONNECT then GET fallback) (default: auto)
   --timeout TIMEOUT     Connection timeout (seconds) (default: 5.0)
   -w, --workers WORKERS
-                        Number of concurrent threads (default: 30)
+                        Number of concurrent threads (keep low for proxy pivots; see adaptive delay instead) (default: 1)
+  --delay DELAY         Initial throttle delay between probes in seconds (adapts automatically afterwards) (default: 0.05)
+  --min-delay MIN_DELAY
+                        Floor for the adaptive delay. If omitted, auto-calibrated from proxy latency; if set explicitly, your value is kept as-is (default when unset: 0.05s) (default:
+                        None)
+  --max-delay MAX_DELAY
+                        Ceiling for the adaptive delay (default: 2.0)
+  --retries RETRIES     Retries on timeout or proxy error (default: 2)
+  --retry-delay RETRY_DELAY
+                        Delay between retries in seconds (default: 0.5)
+  --show-denied         Show individual proxy-blocked ports (noisy for Squid Safe_ports) (default: False)
+  --nmap-direct         After scan, automatically run nmap follow-up directly (no proxy) (default: False)
+  --no-nmap-followup    Never prompt/run nmap follow-up (default: False)
   -v, --verbose         Show debug output (default: False)
 ```
 
@@ -63,8 +77,17 @@ options:
 | `-r`, `--ports PORTS` | Ports to scan (e.g., `80,443` or `1-1000`) | `None` |
 | `-ra`, `--all-ports` | Scan all 65535 ports | `False` |
 | `--proxy-type` | Proxy protocol: `http`, `socks4`, `socks5` | `http` |
+| `--http-mode` | HTTP proxy probe mode: `auto` (CONNECT then GET fallback), `connect`, `get` | `auto` |
 | `--timeout TIMEOUT` | Connection timeout in seconds | `5.0` |
-| `-w`, `--workers WORKERS` | Number of concurrent threads | `30` |
+| `-w`, `--workers WORKERS` | Number of concurrent threads (keep low for proxy pivots; see adaptive delay instead) | `1` |
+| `--delay DELAY` | Initial throttle delay between probes in seconds (adapts automatically afterwards) | `0.05` |
+| `--min-delay MIN_DELAY` | Floor for the adaptive delay. If omitted, auto-calibrated from proxy latency; if set explicitly, your value is kept as-is | `None` (auto: `0.05s`) |
+| `--max-delay MAX_DELAY` | Ceiling for the adaptive delay | `2.0` |
+| `--retries RETRIES` | Retries on timeout or proxy error | `2` |
+| `--retry-delay RETRY_DELAY` | Delay between retries in seconds | `0.5` |
+| `--show-denied` | Show individual proxy-blocked ports (noisy for Squid Safe_ports) | `False` |
+| `--nmap-direct` | After scan, automatically run nmap follow-up directly (no proxy) | `False` |
+| `--no-nmap-followup` | Never prompt/run nmap follow-up | `False` |
 | `-v`, `--verbose` | Show debug output | `False` |
 
 ---
@@ -98,4 +121,23 @@ ppscan -p socks4://192.168.1.10:1080 -t 10.10.10.15 -ra --proxy-type socks4
 ppscan --nmap nmap_scan.xml -t 172.16.0.10 -r 22,80,443,3389 -v
 ```
 
+### Tune adaptive throttling, retries, and HTTP probe mode
+
+```bash
+ppscan -p http://192.168.1.10:3128 -t 10.0.0.5 -r 1-5000 \
+  --http-mode get --delay 0.1 --min-delay 0.05 --max-delay 1.5 \
+  --retries 3 --retry-delay 1.0 -w 2 --show-denied -v
+```
+
+### Skip the Nmap follow-up (or force it directly without proxy)
+
+```bash
+# Never prompt / run nmap follow-up
+ppscan -p http://192.168.1.10:3128 -t 10.0.0.5 -r 80,443 --no-nmap-followup
+
+# Automatically run nmap follow-up directly (no proxy) after the scan
+ppscan --nmap nmap_scan.xml -t 172.16.0.10 -r 22,80,443,3389 --nmap-direct
+```
+
+---
 
