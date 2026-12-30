@@ -1,0 +1,9 @@
+pyproject.toml
+ppscan/__init__.py
+ppscan/main.py
+proxy_pivot_scanner.egg-info/PKG-INFO
+proxy_pivot_scanner.egg-info/SOURCES.txt
+proxy_pivot_scanner.egg-info/dependency_links.txt
+proxy_pivot_scanner.egg-info/entry_points.txt
+proxy_pivot_scanner.egg-info/requires.txt
+proxy_pivot_scanner.egg-info/top_level.txt

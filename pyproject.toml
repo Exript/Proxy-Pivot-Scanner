@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppscan"
+version = "1.0.0"
+description = "A fast port scanner through HTTP, SOCKS4 and SOCKS5 proxies"
+requires-python = ">=3.8"
+dependencies = [
+    "PySocks>=1.7.1"
+]
+
+[project.scripts]
+ppscan = "ppscan.main:main"
