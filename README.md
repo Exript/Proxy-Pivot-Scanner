@@ -30,7 +30,8 @@ ppscan -h
 
 ## 🚀 Usage & Help Output
 
-<img width="1637" height="379" alt="resim" src="https://github.com/user-attachments/assets/3e901056-e05a-479e-ad90-f7871e498726" />
+<img width="979" height="832" alt="resim" src="https://github.com/user-attachments/assets/03533514-7182-45ef-91c4-15e69658eade" />
+
 
 ```text
 usage: ppscan [-h] [--nmap NMAP] [-p PROXY] [-t TARGET] [-r PORTS | -ra] [--proxy-type {http,socks4,socks5}] [--timeout TIMEOUT] [-w WORKERS] [-v]
@@ -70,7 +71,8 @@ options:
 
 ## 💡 Examples
 
-<img width="1059" height="456" alt="resim" src="https://github.com/user-attachments/assets/9392daaa-8fd6-4162-bab1-ce8633a0fa0f" />
+<img width="1893" height="373" alt="resim" src="https://github.com/user-attachments/assets/43b92ecc-7118-48fd-ad75-9ee10034945a" />
+
 
 ### Scan specific ports through an HTTP proxy
 
