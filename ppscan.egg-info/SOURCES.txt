@@ -1,9 +1,0 @@
-pyproject.toml
-ppscan/__init__.py
-ppscan/main.py
-ppscan.egg-info/PKG-INFO
-ppscan.egg-info/SOURCES.txt
-ppscan.egg-info/dependency_links.txt
-ppscan.egg-info/entry_points.txt
-ppscan.egg-info/requires.txt
-ppscan.egg-info/top_level.txt

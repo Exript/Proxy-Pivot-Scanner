@@ -1,6 +1,0 @@
-Metadata-Version: 2.4
-Name: proxy-pivot-scanner
-Version: 1.0.0
-Summary: A fast port scanner through HTTP, SOCKS4 and SOCKS5 proxies
-Requires-Python: >=3.8
-Requires-Dist: PySocks>=1.7.1
